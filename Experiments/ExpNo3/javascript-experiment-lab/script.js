@@ -1,8 +1,11 @@
-// Sample student objects
+// Sample student records displayed automatically
 const sample = [
-    {id: 1, name: "Sibin", subject: "Java", mark: 95},
-    {id: 2, name: "Arun", subject: "DBMS", mark: 85},
-    {id: 3, name: "Priya", subject: "DSA", mark: 78}
+    {id: 101, name: "Sibin", subject: "Java", mark: 96},
+    {id: 102, name: "Arun", subject: "DBMS", mark: 85},
+    {id: 103, name: "Priya", subject: "DSA", mark: 78},
+    {id: 104, name: "Kavya", subject: "Operating Systems", mark: 65},
+    {id: 105, name: "Rahul", subject: "Computer Networks", mark: 42},
+    {id: 106, name: "Divya", subject: "Java", mark: 91}
 ];
 
 let students = [...sample];
@@ -19,12 +22,30 @@ function getGrade(mark) {
     return "Needs practice";
 }
 
-// Add student
+// Calculate dashboard statistics
+function updateStats() {
+    let marks = students.map(s => s.mark);
+
+    let total = students.length;
+    let sum = marks.reduce((a, b) => a + b, 0);
+    let average = total ? sum / total : 0;
+    let highest = Math.max(0, ...marks);
+
+    let passed = students.filter(s => s.mark >= 50).length;
+    let passRate = total ? (passed / total) * 100 : 0;
+
+    get("total").textContent = total;
+    get("average").textContent = average.toFixed(2);
+    get("highest").textContent = highest;
+    get("pass").textContent = passRate.toFixed(1) + "%";
+}
+
+// Add new student
 get("studentForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
     let name = get("name").value.trim();
-    let subject = get("subject").value.trim();
+    let subject = get("subject").value;
     let mark = Number(get("mark").value);
 
     if (!name || !subject || mark < 0 || mark > 100) {
@@ -32,36 +53,32 @@ get("studentForm").addEventListener("submit", function(event) {
         return;
     }
 
-    let id = Math.max(0, ...students.map(s => s.id)) + 1;
+    let id = Math.max(100, ...students.map(s => s.id)) + 1;
 
-    students.push({id, name, subject, mark});
+    let newStudent = {id, name, subject, mark};
+
+    students.push(newStudent);
 
     this.reset();
+
     get("search").value = "";
+    get("filter").value = "";
+
     display();
 });
 
-// Calculate statistics
-function updateStats() {
-    let marks = students.map(s => s.mark);
-    let sum = marks.reduce((a, b) => a + b, 0);
-    let average = marks.length ? sum / marks.length : 0;
-
-    get("total").textContent = students.length;
-    get("average").textContent = average.toFixed(2);
-    get("highest").textContent = Math.max(0, ...marks);
-}
-
-// Display and search students
+// Display and search student records
 function display() {
     let table = get("records");
     let query = get("search").value.trim().toLowerCase();
+    let subject = get("filter").value;
 
     table.innerHTML = "";
 
     let result = students.filter(s =>
-        s.name.toLowerCase().includes(query) ||
-        s.subject.toLowerCase().includes(query)
+        (s.name.toLowerCase().includes(query) ||
+         s.subject.toLowerCase().includes(query)) &&
+        (subject === "" || s.subject === subject)
     );
 
     result.forEach(s => {
@@ -70,15 +87,35 @@ function display() {
         row.insertCell().textContent = s.id;
         row.insertCell().textContent = s.name;
         row.insertCell().textContent = s.subject;
-        row.insertCell().textContent = s.mark;
-        row.insertCell().textContent = getGrade(s.mark);
 
-        let btn = document.createElement("button");
-        btn.textContent = "Delete";
-        btn.className = "delete";
-        btn.onclick = () => deleteStudent(s.id);
+        // Performance bar
+        let bar = document.createElement("progress");
 
-        row.insertCell().appendChild(btn);
+        bar.max = 100;
+        bar.value = s.mark;
+
+        if (s.mark < 50) {
+            bar.style.accentColor = "#ef4444";
+        }
+
+        row.insertCell().append(bar, s.mark + "%");
+
+        // Grade badge
+        let badge = document.createElement("span");
+
+        badge.textContent = getGrade(s.mark);
+        badge.className = s.mark >= 50 ? "good" : "poor";
+
+        row.insertCell().appendChild(badge);
+
+        // Delete button
+        let button = document.createElement("button");
+
+        button.textContent = "Delete";
+        button.className = "delete";
+        button.onclick = () => deleteStudent(s.id);
+
+        row.insertCell().appendChild(button);
     });
 
     if (result.length === 0) {
@@ -95,12 +132,22 @@ function deleteStudent(id) {
     display();
 }
 
-// Export JSON file
+// Sort marks in descending order
+function sortMarks() {
+    students.sort((a, b) => b.mark - a.mark);
+    display();
+}
+
+// Export student records as JSON
 function exportData() {
     let data = JSON.stringify(students, null, 2);
-    let blob = new Blob([data], {type: "application/json"});
+
+    let blob = new Blob([data], {
+        type: "application/json"
+    });
 
     let link = document.createElement("a");
+
     link.href = URL.createObjectURL(blob);
     link.download = "students.json";
     link.click();
@@ -108,7 +155,7 @@ function exportData() {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-// Import JSON file
+// Import student records from JSON
 async function importData(input) {
     let file = input.files[0];
 
@@ -118,12 +165,18 @@ async function importData(input) {
         let text = await file.text();
         let data = JSON.parse(text);
 
+        // Validate imported records
         let valid = Array.isArray(data) && data.every(s =>
-            s && Number.isSafeInteger(s.id) && s.id > 0 &&
-            typeof s.name === "string" && s.name.trim() &&
-            typeof s.subject === "string" && s.subject.trim() &&
+            s &&
+            Number.isSafeInteger(s.id) &&
+            s.id > 0 &&
+            typeof s.name === "string" &&
+            s.name.trim() !== "" &&
+            typeof s.subject === "string" &&
+            s.subject.trim() !== "" &&
             Number.isFinite(s.mark) &&
-            s.mark >= 0 && s.mark <= 100
+            s.mark >= 0 &&
+            s.mark <= 100
         );
 
         if (!valid || new Set(data.map(s => s.id)).size !== data.length) {
@@ -131,9 +184,13 @@ async function importData(input) {
         }
 
         students = data;
+
         get("search").value = "";
+        get("filter").value = "";
+
         display();
-        alert("File imported successfully");
+
+        alert("Records imported successfully");
 
     } catch {
         alert("Invalid JSON file");
@@ -142,13 +199,16 @@ async function importData(input) {
     input.value = "";
 }
 
-// Reset sample records
+// Reset original sample records
 function resetData() {
     students = [...sample];
-    get("search").value = "";
+
     get("studentForm").reset();
+    get("search").value = "";
+    get("filter").value = "";
+
     display();
 }
 
-// Initial display
+// Automatically display sample records when page opens
 display();

@@ -3,73 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Record Explorer</title>
+    <title>GradeFlow</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div class="container">
 
-    <h1>Student Record Explorer</h1>
-    <p class="subtitle">Manage student marks and academic records</p>
+    <header>
+        <h1>🎓 GradeFlow</h1>
+        <p>Student Performance Dashboard</p>
+    </header>
 
-    <form id="studentForm">
-        <input type="text" id="name" placeholder="Student Name" required>
-        <input type="text" id="subject" placeholder="Subject" required>
-        <input type="number" id="mark" placeholder="Mark"
-               min="0" max="100" required>
-        <button type="submit">+ Add Student</button>
-    </form>
-
-    <div class="stats">
+    <div class="dashboard">
         <div class="card">
-            <h3>Total Students</h3>
+            <p>👨‍🎓 Total Students</p>
             <h2 id="total">0</h2>
         </div>
 
         <div class="card">
-            <h3>Average Mark</h3>
+            <p>📊 Average Mark</p>
             <h2 id="average">0</h2>
         </div>
 
         <div class="card">
-            <h3>Highest Mark</h3>
+            <p>🏆 Highest Mark</p>
             <h2 id="highest">0</h2>
+        </div>
+
+        <div class="card">
+            <p>✅ Pass Rate</p>
+            <h2 id="pass">0%</h2>
         </div>
     </div>
 
-    <input type="search" id="search"
-           placeholder="Search by name or subject"
-           oninput="display()">
+    <section>
+        <h3>Add Student</h3>
 
-    <div class="table-box">
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Subject</th>
-                    <th>Mark</th>
-                    <th>Grade</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody id="records"></tbody>
-        </table>
-    </div>
+        <form id="studentForm">
+            <input type="text" id="name"
+                   placeholder="Student Name" required>
 
-    <div class="buttons">
-        <button onclick="exportData()">Export JSON</button>
+            <select id="subject" required>
+                <option value="">Select Subject</option>
+                <option>Java</option>
+                <option>DBMS</option>
+                <option>DSA</option>
+                <option>Operating Systems</option>
+                <option>Computer Networks</option>
+            </select>
+
+            <input type="number" id="mark"
+                   placeholder="Marks" min="0" max="100" required>
+
+            <button type="submit">+ Add Student</button>
+        </form>
+    </section>
+
+    <section>
+        <h3>Student Records</h3>
+
+        <div class="controls">
+            <input type="search" id="search"
+                   placeholder="Search name or subject"
+                   oninput="display()">
+
+            <select id="filter" onchange="display()">
+                <option value="">All Subjects</option>
+                <option>Java</option>
+                <option>DBMS</option>
+                <option>DSA</option>
+                <option>Operating Systems</option>
+                <option>Computer Networks</option>
+            </select>
+
+            <button onclick="sortMarks()">Sort Marks ↓</button>
+        </div>
+
+        <div class="table-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Subject</th>
+                        <th>Performance</th>
+                        <th>Grade</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="records"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        <button onclick="exportData()">↓ Export JSON</button>
 
         <button onclick="document.getElementById('file').click()">
-            Import JSON
+            ↑ Import JSON
         </button>
 
         <input type="file" id="file" accept=".json"
                onchange="importData(this)" hidden>
 
-        <button class="reset" onclick="resetData()">Reset Data</button>
-    </div>
+        <button class="reset" onclick="resetData()">
+            Reset Data
+        </button>
+    </footer>
 
 </div>
 
