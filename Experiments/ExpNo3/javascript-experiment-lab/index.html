@@ -1,41 +1,77 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Record Explorer</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1>Student Record Explorer</h1>
+<div class="container">
 
-<input id="name" placeholder="Name">
-<input id="subject" placeholder="Subject">
-<input id="mark" type="number" placeholder="Mark">
-<button onclick="addStudent()">Add</button>
+    <h1>Student Record Explorer</h1>
+    <p class="subtitle">Manage student marks and academic records</p>
 
-<br><br>
+    <form id="studentForm">
+        <input type="text" id="name" placeholder="Student Name" required>
+        <input type="text" id="subject" placeholder="Subject" required>
+        <input type="number" id="mark" placeholder="Mark"
+               min="0" max="100" required>
+        <button type="submit">+ Add Student</button>
+    </form>
 
-<input id="search" placeholder="Search" oninput="display()">
+    <div class="stats">
+        <div class="card">
+            <h3>Total Students</h3>
+            <h2 id="total">0</h2>
+        </div>
 
-<p id="stats"></p>
+        <div class="card">
+            <h3>Average Mark</h3>
+            <h2 id="average">0</h2>
+        </div>
 
-<table>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Subject</th>
-        <th>Mark</th>
-        <th>Grade</th>
-        <th>Action</th>
-    </tr>
-    <tbody id="records"></tbody>
-</table>
+        <div class="card">
+            <h3>Highest Mark</h3>
+            <h2 id="highest">0</h2>
+        </div>
+    </div>
 
-<br>
+    <input type="search" id="search"
+           placeholder="Search by name or subject"
+           oninput="display()">
 
-<button onclick="exportData()">Export JSON</button>
-<input type="file" accept=".json" onchange="importData(this)">
-<button onclick="location.reload()">Reset</button>
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Subject</th>
+                    <th>Mark</th>
+                    <th>Grade</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="records"></tbody>
+        </table>
+    </div>
+
+    <div class="buttons">
+        <button onclick="exportData()">Export JSON</button>
+
+        <button onclick="document.getElementById('file').click()">
+            Import JSON
+        </button>
+
+        <input type="file" id="file" accept=".json"
+               onchange="importData(this)" hidden>
+
+        <button class="reset" onclick="resetData()">Reset Data</button>
+    </div>
+
+</div>
 
 <script src="script.js"></script>
 

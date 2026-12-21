@@ -1,43 +1,143 @@
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
 body {
-    font-family: Arial;
+    background: #eef2ff;
+    margin: 0;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #00000015;
+}
+
+h1, .subtitle {
     text-align: center;
-    background: #f0f4f8;
+    color: #1e3a8a;
 }
 
-h1 {
-    color: darkblue;
+.subtitle {
+    color: gray;
+    margin-bottom: 30px;
 }
 
-input, button {
-    padding: 10px;
-    margin: 5px;
-    border-radius: 5px;
+form, .stats, .buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    min-width: 0;
+}
+
+form input {
+    flex: 1;
+}
+
+input:focus {
+    outline: 2px solid royalblue;
 }
 
 button {
-    background: royalblue;
+    background: #2563eb;
     color: white;
+    padding: 12px 18px;
     border: none;
+    border-radius: 7px;
     cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+.stats {
+    margin: 25px 0;
+}
+
+.card {
+    flex: 1;
+    text-align: center;
+    background: #eff6ff;
+    border-radius: 10px;
+    border-left: 5px solid #2563eb;
+}
+
+.card h3 {
+    color: #475569;
+    font-size: 16px;
+}
+
+.card h2 {
+    color: #2563eb;
+    font-size: 28px;
+}
+
+#search {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.table-box {
+    overflow-x: auto;
 }
 
 table {
-    width: 80%;
-    margin: auto;
+    width: 100%;
     border-collapse: collapse;
-    background: white;
 }
 
 th, td {
-    padding: 12px;
-    border: 1px solid gray;
+    text-align: center;
+    padding: 14px;
+    border-bottom: 1px solid #ddd;
 }
 
 th {
-    background: royalblue;
+    background: #1e3a8a;
     color: white;
 }
 
-#stats {
-    font-weight: bold;
+tbody tr:hover {
+    background: #eff6ff;
+}
+
+.delete {
+    background: #dc2626;
+    padding: 8px 15px;
+}
+
+.reset {
+    background: #d97706;
+}
+
+.buttons {
+    margin-top: 25px;
+}
+
+@media (max-width: 650px) {
+    body {
+        padding: 10px;
+    }
+
+    form, .stats, .buttons {
+        flex-direction: column;
+    }
+
+    .container {
+        padding: 15px;
+    }
 }
